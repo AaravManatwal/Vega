@@ -67,6 +67,33 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
         padding: EdgeInsets.zero,
         children: [
           HeritagePanel(
+            radius: 24,
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: pal.accentText,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    s.t(
+                      'Ready. Waiting for a sender. On the other phone choose Send, then pick "${state.settings.deviceName}" or scan this QR.',
+                      'तैयार। भेजने वाले का इंतज़ार है। दूसरे फ़ोन में भेजें दबाकर "${state.settings.deviceName}" चुनें या यह QR स्कैन करें।',
+                    ),
+                    style: TextStyle(color: pal.text, fontSize: 13.5, height: 1.4),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          HeritagePanel(
             radius: 28,
             padding: const EdgeInsets.all(18),
             child: Column(

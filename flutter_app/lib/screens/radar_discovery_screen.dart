@@ -441,8 +441,8 @@ class _RadarDiscoveryScreenState extends ConsumerState<RadarDiscoveryScreen>
                             ? Center(
                                 child: Text(
                                   s.t(
-                                    'Scanning Wi-Fi Direct & LAN mDNS...\nOr tap QR / IP icon above.',
-                                    'Wi-Fi Direct और LAN mDNS स्कैन हो रहा है...\nया ऊपर QR / IP आइकन दबाएँ।',
+                                    'The centre dot is YOUR phone (sender). Searching for receivers...\nOn the other phone open Vega → Receive, or tap the QR / IP icon above.',
+                                    'बीच का बिंदु आपका अपना फ़ोन है (भेजने वाला)। प्राप्तकर्ता खोज रहे हैं...\nदूसरे फ़ोन में Vega → प्राप्त करें खोलें, या ऊपर QR / IP आइकन दबाएँ।',
                                   ),
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
