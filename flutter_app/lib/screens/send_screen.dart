@@ -15,6 +15,7 @@ import '../widgets/heritage/heritage_page.dart';
 import '../widgets/heritage/heritage_palette.dart';
 import '../widgets/heritage/heritage_panel.dart';
 import '../widgets/heritage/saffron_button.dart';
+import 'browser_share_screen.dart';
 import 'radar_discovery_screen.dart';
 
 enum _CategoryKind { photos, videos, documents, apps, audio, files }
@@ -342,7 +343,22 @@ class _SendScreenState extends ConsumerState<SendScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              style: TextButton.styleFrom(foregroundColor: pal.accentText),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const BrowserShareScreen()),
+              ),
+              icon: const Icon(Icons.laptop_mac_rounded, size: 18),
+              label: Text(
+                s.t('Sending to a laptop? Use browser share', 'लैपटॉप पर भेजना है? ब्राउज़र शेयर'),
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
           Expanded(
             child: _noteMode
                 ? HeritagePanel(

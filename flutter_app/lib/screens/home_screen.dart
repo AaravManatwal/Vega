@@ -181,6 +181,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                           ],
                         ),
+                        const SizedBox(height: 12),
+                        _LaptopCard(
+                          title: s.t('Laptop / PC', 'लैपटॉप / PC'),
+                          subtitle: s.t(
+                            'Send or get files from a laptop browser. No install.',
+                            'लैपटॉप के ब्राउज़र से फ़ाइल भेजें या लें। इंस्टॉल नहीं चाहिए।',
+                          ),
+                          onTap: () => _push(const BrowserShareScreen()),
+                        ),
                         if (active.isNotEmpty) ...[
                           const SizedBox(height: 22),
                           LiveTransferCard(
@@ -478,6 +487,60 @@ class _HeroCardState extends State<_HeroCard> {
                   ],
                 ),
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LaptopCard extends StatelessWidget {
+  const _LaptopCard({required this.title, required this.subtitle, required this.onTap});
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = HeritagePalette.of(context);
+    return Semantics(
+      button: true,
+      label: title,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(26),
+          onTap: () {
+            HapticFeedback.lightImpact();
+            onTap();
+          },
+          child: Ink(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: p.tile,
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: p.softBorder),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.laptop_mac_rounded, size: 32, color: p.accentText),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title,
+                          style: TextStyle(
+                              color: p.text, fontSize: 16, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 2),
+                      Text(subtitle,
+                          style: TextStyle(color: p.textMuted, fontSize: 12.5, height: 1.3)),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: p.textMuted),
+              ],
             ),
           ),
         ),

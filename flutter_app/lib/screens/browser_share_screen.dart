@@ -24,6 +24,13 @@ class BrowserShareScreen extends ConsumerStatefulWidget {
 class _BrowserShareScreenState extends ConsumerState<BrowserShareScreen> {
   final List<SharedBrowserFile> _files = [];
 
+  @override
+  void initState() {
+    super.initState();
+    // Keep the list when the screen is reopened while sharing is still on.
+    _files.addAll(ref.read(vegaProvider.notifier).browserServer.sharedFiles);
+  }
+
   Future<void> _pickFiles() async {
     final result = await FilePicker.platform.pickFiles(allowMultiple: true);
     if (result == null) return;
@@ -41,7 +48,14 @@ class _BrowserShareScreenState extends ConsumerState<BrowserShareScreen> {
         }
       }
     });
-    ref.read(vegaProvider.notifier).updateSharedBrowserFiles(_files);
+    final controller = ref.read(vegaProvider.notifier);
+    if (_files.isEmpty) return;
+    if (ref.read(vegaProvider).isBrowserPortalRunning) {
+      controller.updateSharedBrowserFiles(_files);
+    } else {
+      // First pick starts sharing, so the address and PIN appear right away.
+      await controller.toggleBrowserPortal(_files);
+    }
   }
 
   @override
@@ -62,6 +76,21 @@ class _BrowserShareScreenState extends ConsumerState<BrowserShareScreen> {
       subtitle: s.t('No install needed, over local Wi-Fi', 'बिना इंस्टॉल, लोकल Wi-Fi पर'),
       child: ListView(
         children: [
+          SaffronButton(
+            label: s.t('Choose files to send to laptop', 'लैपटॉप पर भेजने की फ़ाइलें चुनें'),
+            icon: Icons.upload_file_rounded,
+            onPressed: _pickFiles,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            s.t(
+              '1. Choose files here   2. Open the address on the laptop   3. Download them there. To send from laptop to phone, use the upload box on the laptop page.',
+              '1. यहाँ फ़ाइलें चुनें   2. लैपटॉप पर यह पता खोलें   3. वहाँ से डाउनलोड करें। लैपटॉप से फ़ोन पर भेजने के लिए लैपटॉप पेज का अपलोड बॉक्स इस्तेमाल करें।',
+            ),
+            textAlign: TextAlign.center,
+            style: TextStyle(color: p.textMuted, fontSize: 12.5, height: 1.4),
+          ),
+          const SizedBox(height: 14),
           HeritagePanel(
             padding: const EdgeInsets.all(20),
             child: Column(
