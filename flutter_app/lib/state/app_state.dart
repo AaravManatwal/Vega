@@ -134,7 +134,9 @@ class VegaController extends StateNotifier<VegaState> {
       if (active.isNotEmpty) {
         final pct = (active.first.progress * 100).toStringAsFixed(0);
         await ForegroundTransferService.startOrUpdate(
-          title: 'Vega • ${active.length} active transfer(s)',
+          title: state.settings.isHindi
+              ? 'वेग • ${active.length} ट्रांसफ़र चल रहे हैं'
+              : 'Vega • ${active.length} active transfer(s)',
           body: '${active.first.fileName} ($pct% • ${formatSpeed(active.first.speedBytesPerSec)})',
         );
       } else {

@@ -90,6 +90,31 @@ class _BrowserShareScreenState extends ConsumerState<BrowserShareScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(color: p.textMuted, fontSize: 12.5, height: 1.4),
           ),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFB300).withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFFFB300).withValues(alpha: 0.5)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFFFB300)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    s.t(
+                      'Browser share is not encrypted. Use it only on your own Wi-Fi or hotspot, never on public Wi-Fi.',
+                      'ब्राउज़र शेयर एन्क्रिप्टेड नहीं है। इसे सिर्फ़ अपने Wi-Fi या हॉटस्पॉट पर इस्तेमाल करें, पब्लिक Wi-Fi पर कभी नहीं।',
+                    ),
+                    style: TextStyle(color: p.text, fontSize: 12.5, height: 1.4),
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 14),
           HeritagePanel(
             padding: const EdgeInsets.all(20),

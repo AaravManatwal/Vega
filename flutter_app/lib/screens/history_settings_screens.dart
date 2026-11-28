@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/heritage/motion_widgets.dart';
+import '../widgets/heritage/scallop_badge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/vega_strings.dart';
 import '../models/transfer_models.dart';
@@ -157,7 +158,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.verified_user_outlined, size: 40, color: p.accentText),
+                            ScallopBadge(icon: Icons.history_rounded, size: 72, spin: true, color: p.accentText.withValues(alpha: 0.16), iconColor: p.accentText),
                             const SizedBox(height: 12),
                             Text(
                               s.t('No transfer records yet', 'अभी कोई ट्रांसफ़र रिकॉर्ड नहीं'),
