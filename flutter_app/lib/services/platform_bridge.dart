@@ -116,9 +116,9 @@ class PlatformBridge {
   }
 
   /// Receiver: opens a 5 GHz Wi-Fi Direct group. Returns ssid, pass, ip or null.
-  static Future<({String ssid, String pass, String ip})?> createDirectGroup() async {
+  static Future<({String ssid, String pass, String ip})?> createDirectGroup({String? pass}) async {
     if (!isAndroid) return null;
-    final raw = await _method.invokeMapMethod<String, dynamic>('createDirectGroup');
+    final raw = await _method.invokeMapMethod<String, dynamic>('createDirectGroup', {'pass': pass});
     if (raw == null) return null;
     return (
       ssid: (raw['ssid'] as String?) ?? '',

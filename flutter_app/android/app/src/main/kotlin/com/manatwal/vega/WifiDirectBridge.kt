@@ -210,7 +210,7 @@ class WifiDirectBridge(private val context: Context) :
 
             "getLocalIps" -> result.success(listLocalIpv4Addresses())
 
-            "createDirectGroup" -> createDirectGroup(result)
+            "createDirectGroup" -> createDirectGroup(call.argument<String>("pass"), result)
 
             "joinDirectGroup" -> {
                 val ssid = call.argument<String>("ssid")
@@ -284,14 +284,25 @@ class WifiDirectBridge(private val context: Context) :
      * preferring the 5 GHz band. The sender joins it from the QR with no prompt.
      */
     @SuppressLint("MissingPermission")
-    private fun createDirectGroup(result: MethodChannel.Result) {
+    private fun createDirectGroup(passArg: String?, result: MethodChannel.Result) {
         val ch = channel
         if (manager == null || ch == null) {
             result.error("NO_P2P", "Wi-Fi Direct not supported on this device", null)
             return
         }
-        val ssid = "DIRECT-VG-" + randomToken(4)
-        val pass = randomToken(12)
+        // The group name ends with the last 4 hex digits of this phone's Wi-Fi Direct
+        // address, so a nearby sender that sees this phone in its list can join by tapping.
+        manager.requestDeviceInfo(ch) { dev ->
+            val raw = dev?.deviceAddress?.replace(":", "")?.uppercase() ?: ""
+            val token = if (raw.length >= 4 && raw != "020000000000") raw.takeLast(4) else randomToken(4)
+            val pass = if (!passArg.isNullOrBlank() && passArg.length >= 8) passArg else randomToken(12)
+            openGroup("DIRECT-VG-$token", pass, ch, result)
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun openGroup(ssid: String, pass: String, ch: WifiP2pManager.Channel, result: MethodChannel.Result) {
+        val manager = manager ?: return
 
         fun build(band: Int) = WifiP2pConfig.Builder()
             .setNetworkName(ssid)

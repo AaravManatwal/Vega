@@ -240,7 +240,7 @@ class VegaController extends StateNotifier<VegaState> {
     var query = pairing.toQuery();
     if (hotspot == null && PlatformBridge.isAndroid) {
       try {
-        final g = await PlatformBridge.createDirectGroup();
+        final g = await PlatformBridge.createDirectGroup(pass: kDirectLinkPass);
         if (g != null && g.ssid.isNotEmpty) {
           query += '&gssid=${Uri.encodeQueryComponent(g.ssid)}'
               '&gpass=${Uri.encodeQueryComponent(g.pass)}&gip=${g.ip}';
@@ -303,6 +303,21 @@ class VegaController extends StateNotifier<VegaState> {
     if (peer.transport == TransportMode.wifiDirect &&
         peer.p2pAddress != null &&
         PlatformBridge.isAndroid) {
+      // Nearby phone picked from the list: join its Vega group directly (no QR).
+      var joinedOk = false;
+      final raw = peer.p2pAddress!.replaceAll(':', '').toUpperCase();
+      if (raw.length >= 4) {
+        final joined = await joinDirectLink(
+          ssid: 'DIRECT-VG-${raw.substring(raw.length - 4)}',
+          pass: kDirectLinkPass,
+          fallbackIp: '192.168.49.1',
+        );
+        if (joined != null) {
+          resolvedPeer = peer.copyWith(host: joined);
+          joinedOk = true;
+        }
+      }
+      if (!joinedOk) {
       await PlatformBridge.connectWifiDirectPeer(peer.p2pAddress!);
       try {
         final connectedEvent = await PlatformBridge.events
@@ -316,6 +331,7 @@ class VegaController extends StateNotifier<VegaState> {
         resolvedPeer = peer.copyWith(host: goIp);
       } catch (_) {
         // Fallback to default Wi-Fi Direct Group Owner IP (192.168.49.1)
+      }
       }
     }
 
@@ -407,6 +423,10 @@ final vegaProvider =
 
 /// True when the app language is Hindi. A separate provider so small screens (and their
 /// tests) can read the language without building the whole controller.
+/// Shared passphrase of the Vega Wi-Fi Direct group. The real protection is the
+/// receiver's Accept prompt and the end-to-end encryption, not this value.
+const String kDirectLinkPass = 'VegaDirect-Link-1';
+
 final hindiProvider = Provider<bool>(
   (ref) => ref.watch(vegaProvider.select((s) => s.settings.isHindi)),
 );
