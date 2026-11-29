@@ -339,11 +339,11 @@ class WifiDirectBridge(private val context: Context) :
             for (iface in interfaces) {
                 if (!iface.isUp || iface.isLoopback) continue
                 for (addr in iface.inetAddresses) {
-                    if (addr is Inet4Address && !addr.isLoopbackAddress) {
+                    // Only real local-network addresses (10.x, 172.16-31.x, 192.168.x).
+                    // This skips mobile-data addresses such as 192.0.0.x.
+                    if (addr is Inet4Address && !addr.isLoopbackAddress && addr.isSiteLocalAddress) {
                         val host = addr.hostAddress ?: continue
-                        if (!host.startsWith("169.254.")) {
-                            ips.add(host)
-                        }
+                        ips.add(host)
                     }
                 }
             }

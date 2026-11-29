@@ -181,6 +181,14 @@ class VegaController extends StateNotifier<VegaState> {
     ].request();
   }
 
+  /// Re-reads the phone's local network addresses (Home status pill).
+  Future<void> refreshNetwork() async {
+    final ips = await PlatformBridge.getLocalIpv4Addresses();
+    if (ips.join(',') != state.localIps.join(',')) {
+      state = state.copyWith(localIps: ips);
+    }
+  }
+
   Future<void> startDiscoveringPeers() async {
     await ensureNetworkPermissions();
     final ips = await PlatformBridge.getLocalIpv4Addresses();

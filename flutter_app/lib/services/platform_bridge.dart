@@ -138,7 +138,7 @@ class PlatformBridge {
     if (isAndroid) {
       try {
         final ips = await _method.invokeListMethod<String>('getLocalIps');
-        if (ips != null && ips.isNotEmpty) return ips;
+        if (ips != null) return ips;
       } catch (_) {}
     }
 

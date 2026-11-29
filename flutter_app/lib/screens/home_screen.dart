@@ -34,6 +34,14 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   StreamSubscription? _shareSub;
 
+  Timer? _netTimer;
+
+  @override
+  void dispose() {
+    _netTimer?.cancel();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -43,6 +51,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         _openSharedFiles(pending);
       }
       if (mounted) ref.read(vegaProvider.notifier).startQuietDiscovery();
+    });
+    ref.read(vegaProvider.notifier).refreshNetwork();
+    _netTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+      if (mounted) ref.read(vegaProvider.notifier).refreshNetwork();
     });
     _shareSub = PlatformBridge.shareIntentStream.listen((files) {
       if (files.isNotEmpty && mounted) {
@@ -153,10 +165,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           alignment: Alignment.centerLeft,
                           child: _ReadyPill(
                             ready: state.localIps.isNotEmpty,
+                            onTap: state.localIps.isNotEmpty
+                                ? null
+                                : () => PlatformBridge.openSettings('wifi'),
                             text: state.localIps.isNotEmpty
-                                ? s.t('Ready on Wi-Fi · ${state.localIps.first}',
-                                    'Wi-Fi पर तैयार · ${state.localIps.first}')
-                                : s.t('Not on Wi-Fi yet', 'अभी Wi-Fi से नहीं जुड़ा'),
+                                ? s.t('Connected to a network, ready', 'नेटवर्क से जुड़ा है, तैयार')
+                                : s.t('No Wi-Fi connection. Tap to fix', 'Wi-Fi कनेक्शन नहीं है। ठीक करने के लिए दबाएँ'),
                           ),
                         ),
                         const SizedBox(height: 18),
@@ -340,15 +354,18 @@ class _Chip extends StatelessWidget {
 }
 
 class _ReadyPill extends StatelessWidget {
-  const _ReadyPill({required this.ready, required this.text});
+  const _ReadyPill({required this.ready, required this.text, this.onTap});
   final bool ready;
+  final VoidCallback? onTap;
   final String text;
 
   @override
   Widget build(BuildContext context) {
     final p = HeritagePalette.of(context);
     final dot = ready ? const Color(0xFF00E676) : const Color(0xFFFFB300);
-    return Container(
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
       height: 40,
       padding: const EdgeInsets.fromLTRB(14, 0, 16, 0),
       decoration: BoxDecoration(
@@ -379,7 +396,7 @@ class _ReadyPill extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ));
   }
 }
 
