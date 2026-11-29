@@ -13,6 +13,7 @@ import '../widgets/heritage/heritage_page.dart';
 import '../widgets/heritage/heritage_palette.dart';
 import '../widgets/heritage/heritage_panel.dart';
 import '../widgets/heritage/saffron_button.dart';
+import '../widgets/network_help_card.dart';
 
 class RadarDiscoveryScreen extends ConsumerStatefulWidget {
   final List<({String path, String name, int size})> filesToSend;
@@ -216,6 +217,9 @@ class _RadarDiscoveryScreenState extends ConsumerState<RadarDiscoveryScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          NetworkHelpCard(
+            onReady: () => ref.read(vegaProvider.notifier).startDiscoveringPeers(),
+          ),
           // Animated sweeping saffron radar
           Expanded(
             flex: 5,

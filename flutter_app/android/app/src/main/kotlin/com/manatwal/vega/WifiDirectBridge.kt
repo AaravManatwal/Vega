@@ -16,6 +16,7 @@ import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
+import android.provider.Settings
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -208,6 +209,32 @@ class WifiDirectBridge(private val context: Context) :
             }
 
             "getLocalIps" -> result.success(listLocalIpv4Addresses())
+
+            "wifiEnabled" -> {
+                val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+                result.success(wm?.isWifiEnabled ?: false)
+            }
+
+            "openSettings" -> {
+                val action = when (call.argument<String>("kind")) {
+                    "wifi" -> Settings.ACTION_WIFI_SETTINGS
+                    "hotspot" -> "android.settings.TETHER_SETTINGS"
+                    "bluetooth" -> Settings.ACTION_BLUETOOTH_SETTINGS
+                    else -> Settings.ACTION_SETTINGS
+                }
+                var ok = false
+                try {
+                    context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    ok = true
+                } catch (e: Exception) {
+                    try {
+                        context.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        ok = true
+                    } catch (_: Exception) {
+                    }
+                }
+                result.success(ok)
+            }
 
             "saveToDownloads" -> {
                 val sourcePath = call.argument<String>("sourcePath")

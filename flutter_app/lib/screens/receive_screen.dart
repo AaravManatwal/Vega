@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/network_help_card.dart';
 import '../widgets/heritage/wavy_progress.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,6 +67,9 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
+          NetworkHelpCard(
+            onReady: () => controller.startReceivingSession(),
+          ),
           HeritagePanel(
             radius: 24,
             padding: const EdgeInsets.all(14),

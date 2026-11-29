@@ -115,6 +115,25 @@ class PlatformBridge {
     await _method.invokeMethod('stopLocalHotspot');
   }
 
+  static Future<bool> isWifiEnabled() async {
+    if (!isAndroid) return true;
+    try {
+      return await _method.invokeMethod<bool>('wifiEnabled') ?? false;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  /// kind: 'wifi', 'hotspot' or 'bluetooth'. Opens the Android settings page.
+  static Future<bool> openSettings(String kind) async {
+    if (!isAndroid) return false;
+    try {
+      return await _method.invokeMethod<bool>('openSettings', {'kind': kind}) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static Future<List<String>> getLocalIpv4Addresses() async {
     if (isAndroid) {
       try {
