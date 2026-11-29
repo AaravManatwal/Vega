@@ -37,12 +37,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Timer? _netTimer;
 
   @override
-  void dispose() {
-    _netTimer?.cancel();
-    super.dispose();
-  }
-
-  @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -73,6 +67,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   void dispose() {
+    _netTimer?.cancel();
     _shareSub?.cancel();
     super.dispose();
   }
