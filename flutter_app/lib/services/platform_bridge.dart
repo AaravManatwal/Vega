@@ -115,6 +115,24 @@ class PlatformBridge {
     await _method.invokeMethod('stopLocalHotspot');
   }
 
+  /// Receiver: opens a 5 GHz Wi-Fi Direct group. Returns ssid, pass, ip or null.
+  static Future<({String ssid, String pass, String ip})?> createDirectGroup() async {
+    if (!isAndroid) return null;
+    final raw = await _method.invokeMapMethod<String, dynamic>('createDirectGroup');
+    if (raw == null) return null;
+    return (
+      ssid: (raw['ssid'] as String?) ?? '',
+      pass: (raw['pass'] as String?) ?? '',
+      ip: (raw['ip'] as String?) ?? '192.168.49.1',
+    );
+  }
+
+  /// Sender: joins the receiver's Wi-Fi Direct group (no prompt).
+  static Future<bool> joinDirectGroup(String ssid, String pass) async {
+    if (!isAndroid) return false;
+    return await _method.invokeMethod<bool>('joinDirectGroup', {'ssid': ssid, 'pass': pass}) ?? false;
+  }
+
   static Future<bool> isWifiEnabled() async {
     if (!isAndroid) return true;
     try {

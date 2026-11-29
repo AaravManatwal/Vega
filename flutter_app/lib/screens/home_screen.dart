@@ -35,6 +35,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   StreamSubscription? _shareSub;
 
   Timer? _netTimer;
+  bool _wifiOn = true;
 
   @override
   void initState() {
@@ -48,7 +49,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
     ref.read(vegaProvider.notifier).refreshNetwork();
     _netTimer = Timer.periodic(const Duration(seconds: 3), (_) {
-      if (mounted) ref.read(vegaProvider.notifier).refreshNetwork();
+      if (!mounted) return;
+      ref.read(vegaProvider.notifier).refreshNetwork();
+      PlatformBridge.isWifiEnabled().then((v) {
+        if (mounted && v != _wifiOn) setState(() => _wifiOn = v);
+      });
     });
     _shareSub = PlatformBridge.shareIntentStream.listen((files) {
       if (files.isNotEmpty && mounted) {
@@ -159,13 +164,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         Align(
                           alignment: Alignment.centerLeft,
                           child: _ReadyPill(
-                            ready: state.localIps.isNotEmpty,
-                            onTap: state.localIps.isNotEmpty
+                            ready: _wifiOn,
+                            onTap: _wifiOn
                                 ? null
-                                : () => PlatformBridge.openSettings('wifi'),
-                            text: state.localIps.isNotEmpty
-                                ? s.t('Connected to a network, ready', 'नेटवर्क से जुड़ा है, तैयार')
-                                : s.t('No Wi-Fi connection. Tap to fix', 'Wi-Fi कनेक्शन नहीं है। ठीक करने के लिए दबाएँ'),
+                                : () => PlatformBridge.openSettings('wifi_panel'),
+                            text: _wifiOn
+                                ? s.t('Wi-Fi on, ready to share directly', 'Wi-Fi चालू है, सीधे शेयर करने को तैयार')
+                                : s.t('Wi-Fi is off. Tap to turn on', 'Wi-Fi बंद है। चालू करने के लिए दबाएँ'),
                           ),
                         ),
                         const SizedBox(height: 18),

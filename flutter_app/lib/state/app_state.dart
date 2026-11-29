@@ -235,8 +235,23 @@ class VegaController extends StateNotifier<VegaState> {
     // Fresh X25519 key + random secret for this session's QR code (valid 10 minutes).
     final pairing = await engine.createPairingOffer();
 
+    // Direct link: a 5 GHz Wi-Fi Direct group the sender joins from the QR, so no
+    // router or hotspot is needed. Skipped in hotspot mode.
+    var query = pairing.toQuery();
+    if (hotspot == null && PlatformBridge.isAndroid) {
+      try {
+        final g = await PlatformBridge.createDirectGroup();
+        if (g != null && g.ssid.isNotEmpty) {
+          query += '&gssid=${Uri.encodeQueryComponent(g.ssid)}'
+              '&gpass=${Uri.encodeQueryComponent(g.pass)}&gip=${g.ip}';
+        }
+      } catch (_) {
+        // Direct link is optional; same-Wi-Fi and hotspot paths still work.
+      }
+    }
+
     state = state.copyWith(
-      pairingQuery: pairing.toQuery(),
+      pairingQuery: query,
       isReceivingReady: true,
       receiverPort: port,
       hotspotInfo: hotspot,
@@ -250,10 +265,33 @@ class VegaController extends StateNotifier<VegaState> {
     if (state.hotspotInfo != null) {
       await PlatformBridge.stopLocalHotspot();
     }
+    if (state.pairingQuery.contains('gssid=')) {
+      try {
+        await PlatformBridge.removeWifiDirectGroup();
+      } catch (_) {}
+    }
     state = state.copyWith(
       isReceivingReady: false,
       clearHotspot: true,
     );
+  }
+
+  /// Joins the receiver's Wi-Fi Direct group from its QR. Returns the address to
+  /// connect to, or null if joining failed.
+  Future<String?> joinDirectLink({required String ssid, required String pass, required String fallbackIp}) async {
+    try {
+      final connected = PlatformBridge.events
+          .firstWhere((e) =>
+              e['type'] == 'connected' &&
+              ((e['groupOwnerAddress'] as String?)?.isNotEmpty ?? false))
+          .timeout(const Duration(seconds: 25));
+      final ok = await PlatformBridge.joinDirectGroup(ssid, pass);
+      if (!ok) return null;
+      final e = await connected;
+      return (e['groupOwnerAddress'] as String?) ?? fallbackIp;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> sendFilesToPeer({

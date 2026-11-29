@@ -210,6 +210,22 @@ class WifiDirectBridge(private val context: Context) :
 
             "getLocalIps" -> result.success(listLocalIpv4Addresses())
 
+            "createDirectGroup" -> createDirectGroup(result)
+
+            "joinDirectGroup" -> {
+                val ssid = call.argument<String>("ssid")
+                val pass = call.argument<String>("pass")
+                val ch = channel
+                if (manager == null || ch == null || ssid.isNullOrBlank() || pass.isNullOrBlank()) {
+                    result.error("INVALID_ARGS", "Missing group name or passphrase", null)
+                    return
+                }
+                manager.removeGroup(ch, object : WifiP2pManager.ActionListener {
+                    override fun onSuccess() = joinGroup(ssid, pass, result)
+                    override fun onFailure(reason: Int) = joinGroup(ssid, pass, result)
+                })
+            }
+
             "wifiEnabled" -> {
                 val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
                 result.success(wm?.isWifiEnabled ?: false)
@@ -219,6 +235,7 @@ class WifiDirectBridge(private val context: Context) :
                 val action = when (call.argument<String>("kind")) {
                     "wifi" -> Settings.ACTION_WIFI_SETTINGS
                     "hotspot" -> "android.settings.TETHER_SETTINGS"
+                    "wifi_panel" -> Settings.Panel.ACTION_WIFI
                     "bluetooth" -> Settings.ACTION_BLUETOOTH_SETTINGS
                     else -> Settings.ACTION_SETTINGS
                 }
@@ -254,6 +271,75 @@ class WifiDirectBridge(private val context: Context) :
 
             else -> result.notImplemented()
         }
+    }
+
+    private fun randomToken(len: Int): String {
+        val chars = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"
+        val rnd = java.security.SecureRandom()
+        return (1..len).map { chars[rnd.nextInt(chars.length)] }.joinToString("")
+    }
+
+    /**
+     * Receiver side: opens a Wi-Fi Direct group with a known name and password,
+     * preferring the 5 GHz band. The sender joins it from the QR with no prompt.
+     */
+    @SuppressLint("MissingPermission")
+    private fun createDirectGroup(result: MethodChannel.Result) {
+        val ch = channel
+        if (manager == null || ch == null) {
+            result.error("NO_P2P", "Wi-Fi Direct not supported on this device", null)
+            return
+        }
+        val ssid = "DIRECT-VG-" + randomToken(4)
+        val pass = randomToken(12)
+
+        fun build(band: Int) = WifiP2pConfig.Builder()
+            .setNetworkName(ssid)
+            .setPassphrase(pass)
+            .enablePersistentMode(false)
+            .setGroupOperatingBand(band)
+            .build()
+
+        fun create(band: Int, retryAuto: Boolean) {
+            manager.createGroup(ch, build(band), object : WifiP2pManager.ActionListener {
+                override fun onSuccess() {
+                    result.success(mapOf("ssid" to ssid, "pass" to pass, "ip" to "192.168.49.1"))
+                }
+
+                override fun onFailure(reason: Int) {
+                    if (retryAuto) {
+                        create(WifiP2pConfig.GROUP_OWNER_BAND_AUTO, false)
+                    } else {
+                        result.error("GROUP_FAILED", "createGroup failed: code=$reason", null)
+                    }
+                }
+            })
+        }
+
+        manager.removeGroup(ch, object : WifiP2pManager.ActionListener {
+            override fun onSuccess() = create(WifiP2pConfig.GROUP_OWNER_BAND_5GHZ, true)
+            override fun onFailure(reason: Int) = create(WifiP2pConfig.GROUP_OWNER_BAND_5GHZ, true)
+        })
+    }
+
+    /** Sender side: joins the receiver's group using the name and password from its QR. */
+    @SuppressLint("MissingPermission")
+    private fun joinGroup(ssid: String, pass: String, result: MethodChannel.Result) {
+        val ch = channel
+        if (manager == null || ch == null) {
+            result.error("NO_P2P", "Wi-Fi Direct not supported on this device", null)
+            return
+        }
+        val config = WifiP2pConfig.Builder()
+            .setNetworkName(ssid)
+            .setPassphrase(pass)
+            .enablePersistentMode(false)
+            .build()
+        manager.connect(ch, config, object : WifiP2pManager.ActionListener {
+            override fun onSuccess() = result.success(true)
+            override fun onFailure(reason: Int) =
+                result.error("JOIN_FAILED", "Could not join the group: code=$reason", null)
+        })
     }
 
     @SuppressLint("MissingPermission")

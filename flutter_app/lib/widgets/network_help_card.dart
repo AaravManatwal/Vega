@@ -27,7 +27,7 @@ class _NetworkHelpCardState extends ConsumerState<NetworkHelpCard>
   bool _permForever = false;
   bool _checked = false;
 
-  bool get _ready => _wifiOn && _hasNetwork && _permOk;
+  bool get _ready => _wifiOn && _permOk;
 
   @override
   void initState() {
@@ -86,17 +86,11 @@ class _NetworkHelpCardState extends ConsumerState<NetworkHelpCard>
         'Vega needs this permission to find the other phone. No location is used.',
         'दूसरा फ़ोन खोजने के लिए Vega को यह अनुमति चाहिए। लोकेशन इस्तेमाल नहीं होती।',
       );
-    } else if (!_wifiOn) {
+    } else {
       title = s.t('Turn on Wi-Fi', 'Wi-Fi चालू करें');
       body = s.t(
-        'Turn Wi-Fi on in both phones and connect both to the same Wi-Fi. No internet needed.',
-        'दोनों फ़ोन में Wi-Fi चालू करें और दोनों को एक ही Wi-Fi से जोड़ें। इंटरनेट ज़रूरी नहीं।',
-      );
-    } else {
-      title = s.t('Connect both phones to one network', 'दोनों फ़ोन को एक नेटवर्क से जोड़ें');
-      body = s.t(
-        'No Wi-Fi router? Turn on the hotspot on one phone and connect the other phone to it. Bluetooth is not needed.',
-        'राउटर नहीं है? एक फ़ोन का हॉटस्पॉट चालू करें और दूसरे फ़ोन को उससे जोड़ें। ब्लूटूथ की ज़रूरत नहीं।',
+        'Turn Wi-Fi on in both phones. You do NOT need a router or internet: the phones connect to each other directly.',
+        'दोनों फ़ोन में Wi-Fi चालू करें। राउटर या इंटरनेट की ज़रूरत नहीं: फ़ोन सीधे आपस में जुड़ते हैं।',
       );
     }
     Widget chip(String label, IconData icon, VoidCallback onTap) => ActionChip(
@@ -143,10 +137,9 @@ class _NetworkHelpCardState extends ConsumerState<NetworkHelpCard>
                   Icons.verified_user_outlined,
                   _grant,
                 ),
-              chip(s.t('Wi-Fi settings', 'Wi-Fi सेटिंग'), Icons.wifi_rounded,
-                  () => PlatformBridge.openSettings('wifi')),
-              chip(s.t('Hotspot settings', 'हॉटस्पॉट सेटिंग'), Icons.wifi_tethering_rounded,
-                  () => PlatformBridge.openSettings('hotspot')),
+              if (!_wifiOn)
+                chip(s.t('Turn on Wi-Fi', 'Wi-Fi चालू करें'), Icons.wifi_rounded,
+                    () => PlatformBridge.openSettings('wifi_panel')),
               chip(s.t('Check again', 'फिर जाँचें'), Icons.refresh_rounded, _check),
             ],
           ),

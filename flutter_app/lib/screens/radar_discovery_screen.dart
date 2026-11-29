@@ -62,12 +62,42 @@ class _RadarDiscoveryScreenState extends ConsumerState<RadarDiscoveryScreen>
       final ip = uri.queryParameters['ip'] ?? '';
       final port = int.tryParse(uri.queryParameters['port'] ?? '') ?? 47890;
       _scannedPairing = PairingPayload.tryParse(uri.queryParameters);
-      if (ip.isNotEmpty) {
+      var host = ip;
+      final gssid = uri.queryParameters['gssid'] ?? '';
+      final gpass = uri.queryParameters['gpass'] ?? '';
+      final gip = uri.queryParameters['gip'] ?? '192.168.49.1';
+      final ctrl = ref.read(vegaProvider.notifier);
+      final myIps = ref.read(vegaProvider).localIps;
+      String prefix(String a) => a.split('.').take(3).join('.');
+      final sameLan = ip.isNotEmpty && myIps.any((m) => prefix(m) == prefix(ip));
+      if (!sameLan && gssid.isNotEmpty && gpass.isNotEmpty) {
+        final s = VegaStrings(ref.read(vegaProvider).settings.isHindi);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            duration: const Duration(seconds: 6),
+            content: Text(s.t('Connecting directly to the other phone...',
+                'दूसरे फ़ोन से सीधा जुड़ रहे हैं...')),
+          ));
+        }
+        final joined = await ctrl.joinDirectLink(ssid: gssid, pass: gpass, fallbackIp: gip);
+        if (joined == null) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(s.t(
+                  'Could not connect directly. Turn Wi-Fi on in both phones and try again.',
+                  'सीधा कनेक्शन नहीं बना। दोनों फ़ोन में Wi-Fi चालू करके फिर कोशिश करें।')),
+            ));
+          }
+          return;
+        }
+        host = joined;
+      }
+      if (host.isNotEmpty) {
         await _sendToPeer(
           PeerDevice(
-            id: 'qr-$ip',
-            name: 'QR Peer ($ip)',
-            host: ip,
+            id: 'qr-$host',
+            name: 'QR Peer ($host)',
+            host: host,
             port: port,
             platform: 'android',
           ),
